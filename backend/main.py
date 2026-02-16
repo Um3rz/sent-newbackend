@@ -29,13 +29,21 @@ app = FastAPI(
 
 # CORS – allow frontend origins from env
 import os
-_frontend = os.getenv("FRONTEND_URL", "http://localhost:3000")
-origins = [
-    "http://localhost:3000",
-    _frontend,
-]
-# Deduplicate
-origins = list(set(origins))
+
+# Parse CORS_ORIGINS (comma-separated list) or fallback to FRONTEND_URL/localhost
+_cors_origins = os.getenv("CORS_ORIGINS", "")
+if _cors_origins:
+    origins = [origin.strip() for origin in _cors_origins.split(",") if origin.strip()]
+else:
+    _frontend = os.getenv("FRONTEND_URL", "http://localhost:3000")
+    origins = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        _frontend,
+    ]
+
+# Remove duplicates and filter out empty strings
+origins = list(set(filter(None, origins)))
 
 app.add_middleware(
     CORSMiddleware,
